@@ -1,15 +1,28 @@
 <?xml version="1.0"?>
 <package format="3">
   <name>guohua_sdk</name>
-  <version>0.1.0</version>
+  <version>0.2.0</version>
   <description>国华机器人 ROS2 SDK 节点：把 /guohua/* 话题与服务转调为 bridge 组件命令</description>
   <maintainer email="dev@example.com">guohua adapter</maintainer>
   <license>Proprietary</license>
+
+  <!-- 运行依赖 -->
   <exec_depend>rclpy</exec_depend>
   <exec_depend>std_msgs</exec_depend>
   <exec_depend>sensor_msgs</exec_depend>
   <exec_depend>geometry_msgs</exec_depend>
   <exec_depend>tf2_ros</exec_depend>
   <exec_depend>guohua_msgs</exec_depend>
+
+  <!-- launch 文件 import 了这两个包，此前漏声明 -->
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+
+  <!-- 代码只用标准库；此处显式声明，避免将来引入 numpy 时漏依赖 -->
+  <exec_depend>python3</exec_depend>
+
+  <!-- 测试 -->
+  <test_depend>python3-pytest</test_depend>
+
   <export><build_type>ament_python</build_type></export>
 </package>

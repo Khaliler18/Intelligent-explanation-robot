@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <package format="3">
   <name>guohua_msgs</name>
-  <version>0.1.0</version>
+  <version>0.2.0</version>
   <description>国华机器人统一控制接口的消息与服务定义（灵巧手 / 机械臂 / 相机）</description>
   <maintainer email="dev@example.com">guohua adapter</maintainer>
   <license>Proprietary</license>

@@ -1,3 +1,25 @@
+# 底盘原始运动指令（厂家原始数值，不做 SI 换算）
+#
+# 单位与方向
+#   linear_direction  : "forward" | "backward"
+#   linear_raw        : 0..100   厂家原始数值（幅值，方向见上）
+#   angular_direction : "left" | "right"
+#   angular_raw       : 0..50    厂家原始数值（幅值，方向见上）
+#   light_bits        : 0..15    放在数据字节 6 的低四位
+#   duration_ms       : 1..1000  单次持续毫秒
+#
+# 类型说明
+#   所有 raw 字段为 uint16，表达「幅值」而非「带符号速度」。
+#   方向由独立的 *_direction 字段给出，负数没有意义。
+#   与 BaseMoveRaw.srv 保持一致（该文件 0.2.0 起也改为 uint16）。
+#
+# 数值范围只做「文档上限」校验，节点会拒绝超限请求，不会静默夹紧。
+# 实测已确认运动的数值是 48；100 / 50 未做物理运动验收。
+#
+# 响应语义
+#   accepted          : 帧曾交给 SocketCAN，**不表示底盘执行或到位**
+#   stop_frames_sent  : 停车帧已写入本机 CAN 发送接口，**不表示底盘已停稳**
+#   底盘从未返回运动反馈帧，因此这两个布尔不能当作安全确认。
 string linear_direction
 uint16 linear_raw
 string angular_direction
