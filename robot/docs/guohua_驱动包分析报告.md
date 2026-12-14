@@ -1,6 +1,6 @@
 # 国华机器人 ROS 2 驱动包 — 结构与逻辑分析报告
 
-> 分析对象：`D:\chuang_1\guohua_ros2_ws\src\` 下的两个源码包
+> 分析对象：`robot/guohua_ros2_ws/src/` 下的两个源码包
 > 分析日期：2026-12-01
 
 ---
