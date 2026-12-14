@@ -136,3 +136,26 @@ class BridgeClient:
     def read_component(self, interface_id: str) -> dict:
         """读取某个组件的当前值（等价于 read()，语义更明确）。"""
         return self.read(interface_id)
+
+    # ---- 灵巧手专用端点 ----
+    # 与 base_stop 同理：这些端点在 hand_node 里原本是用 _signed_request 直接调的。
+
+    def hand_state(self, side: str) -> dict:
+        """读取单侧灵巧手状态（GET /v1/hands/{side}/state）。"""
+        return self._signed_request('GET', f'/v1/hands/{side}/state')
+
+    def hand_stop(self, side: str, command_id: str,
+                  reason: str = 'ROS2 hand stop') -> dict:
+        """下发灵巧手停止（POST /v1/hands/{side}/stop）。
+
+        side 可为 'id1'、'id2' 或 'both'；停止端点独立于普通组件命令，
+        不经过 prepare/command 两段式准入。
+        """
+        return self._signed_request('POST', f'/v1/hands/{side}/stop', body={
+            'command_id': command_id,
+            'reason': reason,
+        })
+
+    def hand_configuration(self, side: str) -> dict:
+        """读取灵巧手当前配置（GET /v1/hands/{side}/configuration）。"""
+        return self._signed_request('GET', f'/v1/hands/{side}/configuration')
