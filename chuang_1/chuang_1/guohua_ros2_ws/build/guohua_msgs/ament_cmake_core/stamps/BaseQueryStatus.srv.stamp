@@ -1,6 +1,0 @@
----
-bool received
-float64 battery_percent
-bool battery_valid
-int32 fault_code
-string message

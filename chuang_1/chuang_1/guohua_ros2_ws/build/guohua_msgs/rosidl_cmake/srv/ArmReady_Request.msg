@@ -1,2 +1,0 @@
-# 机械臂就绪：一次清警 + 1% 速度 + 双臂使能并验证；不发送轨迹。
-# 对应 bridge 的 controller_ready。未就绪时所有运动接口返回 ARM_NOT_READY。

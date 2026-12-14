@@ -1,6 +1,0 @@
-string arm
-# Optional: omit to use fresh joint feedback from this arm.
-float64[] joint_positions_rad
-# 'actual' = fresh robot feedback; 'desired' = supplied joint_positions_rad.
-# Empty keeps the prior behavior: actual if no angles, otherwise desired.
-string joint_source

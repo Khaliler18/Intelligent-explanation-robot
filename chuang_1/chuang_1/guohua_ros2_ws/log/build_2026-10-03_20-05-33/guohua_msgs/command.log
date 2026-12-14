@@ -1,4 +1,0 @@
-Invoking command in '/home/jetson/guohua_ros2_ws/build/guohua_msgs': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/jetson/guohua_ros2_ws/build/guohua_msgs -- -j6 -l6
-Invoked command in '/home/jetson/guohua_ros2_ws/build/guohua_msgs' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/jetson/guohua_ros2_ws/build/guohua_msgs -- -j6 -l6
-Invoking command in '/home/jetson/guohua_ros2_ws/build/guohua_msgs': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/jetson/guohua_ros2_ws/build/guohua_msgs
-Invoked command in '/home/jetson/guohua_ros2_ws/build/guohua_msgs' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/jetson/guohua_ros2_ws/build/guohua_msgs

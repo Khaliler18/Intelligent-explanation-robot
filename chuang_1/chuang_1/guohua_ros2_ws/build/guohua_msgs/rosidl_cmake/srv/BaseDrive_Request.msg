@@ -1,6 +1,0 @@
-string linear_direction
-uint16 linear_raw
-string angular_direction
-uint16 angular_raw
-uint8 light_bits
-uint16 duration_ms

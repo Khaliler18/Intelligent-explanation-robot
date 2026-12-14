@@ -26,3 +26,17 @@ _eval_tmp/
 # ---- Python ----
 __pycache__/
 *.py[cod]
+# ---- ROS 2 / colcon 构建产物（不入库）----
+# colcon 的 build / install / log 是每台机器重建的中间产物，
+# 路径可能超过 Windows 260 字符限制，且体积远大于源码（曾占提交的 97%）
+build/
+install/
+log/
+
+# ---- Python 打包 / 虚拟环境 ----
+*.egg-info/
+.venv/
+venv/
+
+# ---- 现场调试备份 ----
+*.bak-*

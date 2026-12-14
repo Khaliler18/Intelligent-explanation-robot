@@ -1,3 +1,0 @@
-# 清除灵巧手锁存故障（厂商 ClearError，写 holding 0x02）
-# 电机处于活跃堵转时标志会立即重新置位，此时 cleared=false —— 不谎报成功
-string side
