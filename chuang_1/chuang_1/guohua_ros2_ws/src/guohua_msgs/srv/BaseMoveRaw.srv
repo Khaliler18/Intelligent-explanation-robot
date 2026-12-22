@@ -1,5 +1,21 @@
-int16 linear_raw
-int16 angular_raw
+# 底盘原始速度指令（厂家原始数值，不做 SI 换算）
+#
+# 单位与方向
+#   linear_raw  : 0..100   厂家原始数值，仅前进方向有定义
+#   angular_raw : 0..50    厂家原始数值，仅左转方向有定义
+#   duration_ms : 1..1000  单次持续毫秒
+#
+# 类型说明
+#   两个 raw 字段为 uint16。它们是「幅值」，方向由协议固定（前进 / 左转），
+#   因此负数没有意义。历史上这里是 int16，与 BaseDrive.srv 的 uint16 不一致，
+#   调用方传负值会被静默送到 CAN；改为无符号后该问题在 IDL 层即被拒绝。
+#
+#   ⚠️ 0.2.0 起由 int16 改为 uint16，接口哈希变化，两个包需一起重新编译。
+#
+# 数值范围只做「文档上限」校验，节点会拒绝超限请求，不会静默夹紧。
+# 实测已确认运动的数值是 48；100 / 50 未做物理运动验收。
+uint16 linear_raw
+uint16 angular_raw
 uint16 duration_ms
 ---
 bool accepted

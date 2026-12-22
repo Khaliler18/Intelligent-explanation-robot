@@ -119,3 +119,43 @@ class BridgeClient:
             'arm': arm,
             'reason': reason,
         })
+
+    # ------------------------------------------------------- 组件专用便捷方法
+    # 这些端点原本由各节点直接调用 `_signed_request(...)` 绕过 command()，
+    # 使「私有方法」变成了事实上的公开 API。此处补成正式方法，
+    # 节点侧不再直接触碰 _signed_request。
+
+    def base_stop(self) -> dict:
+        """底盘专用停车端点（独立于机械臂停止入口）。
+
+        返回里的 stop_frames_sent 只表示停车帧已写入本机 CAN 发送接口，
+        不表示底盘已停稳 —— 底盘从未返回运动反馈帧。
+        """
+        return self._signed_request('POST', '/v1/base/stop', body={})
+
+    def read_component(self, interface_id: str) -> dict:
+        """读取某个组件的当前值（等价于 read()，语义更明确）。"""
+        return self.read(interface_id)
+
+    # ---- 灵巧手专用端点 ----
+    # 与 base_stop 同理：这些端点在 hand_node 里原本是用 _signed_request 直接调的。
+
+    def hand_state(self, side: str) -> dict:
+        """读取单侧灵巧手状态（GET /v1/hands/{side}/state）。"""
+        return self._signed_request('GET', f'/v1/hands/{side}/state')
+
+    def hand_stop(self, side: str, command_id: str,
+                  reason: str = 'ROS2 hand stop') -> dict:
+        """下发灵巧手停止（POST /v1/hands/{side}/stop）。
+
+        side 可为 'id1'、'id2' 或 'both'；停止端点独立于普通组件命令，
+        不经过 prepare/command 两段式准入。
+        """
+        return self._signed_request('POST', f'/v1/hands/{side}/stop', body={
+            'command_id': command_id,
+            'reason': reason,
+        })
+
+    def hand_configuration(self, side: str) -> dict:
+        """读取灵巧手当前配置（GET /v1/hands/{side}/configuration）。"""
+        return self._signed_request('GET', f'/v1/hands/{side}/configuration')

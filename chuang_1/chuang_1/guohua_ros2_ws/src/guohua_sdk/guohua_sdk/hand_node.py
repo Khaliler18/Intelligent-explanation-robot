@@ -68,7 +68,7 @@ class HandNode(Node):
         msg.header = Header(); msg.header.stamp = self.get_clock().now().to_msg()
         msg.device = side
         try:
-            frame = self.bridge._signed_request('GET', f'/v1/hands/{side}/state')
+            frame = self.bridge.hand_state(side)
             stamp = frame['received_at']
             msg.header.stamp.sec = int(stamp)
             msg.header.stamp.nanosec = int((stamp - int(stamp)) * 1e9)
@@ -134,9 +134,8 @@ class HandNode(Node):
         with self.generation_lock:
             for name in sides:
                 self.stop_generations[name] += 1
-        result = self.bridge._signed_request('POST', f'/v1/hands/{side}/stop', body={
-            'command_id': 'ros2.hand_stop.' + secrets.token_hex(12),
-            'reason': 'ROS2 hand stop'})
+        result = self.bridge.hand_stop(
+            side, 'ros2.hand_stop.' + secrets.token_hex(12))
         for name in sides:
             self._report(name, result)
         return result
@@ -235,7 +234,7 @@ class HandNode(Node):
                 response.message = str(result.get('message', ''))
                 self._report(request.side, result)
             else:
-                actual = self.bridge._signed_request('GET', f'/v1/hands/{request.side}/configuration')
+                actual = self.bridge.hand_configuration(request.side)
                 response.success = True
                 response.message = 'HAND_CONFIGURATION_READ_ONLY'
             response.current_limits = actual.get('current_limits', [])
