@@ -49,6 +49,25 @@ class ArmNode(Node):
         self.min_executable = float(self.get_parameter('min_executable_step_deg').value)
         self.ready = False
         self._busy = threading.Lock()
+        # 运动中断标志：/guohua/arm/stop 与 change_ctrl_mode→LOCKED 会置位，
+        # _drive_to 每一步 jog 之前都要看它，否则停止指令压不住正在跑的 jog 循环。
+        self._stop_event = threading.Event()
+        self._validate_params()
+
+    def _validate_params(self) -> None:
+        """启动时校验参数，越界就拒绝启动，别等到运动时才发现。"""
+        if self.tolerance <= 0:
+            raise ValueError(f'default_tolerance_deg 必须 > 0（当前 {self.tolerance}）')
+        if self.max_step <= 0:
+            raise ValueError(f'max_step_deg 必须 > 0（当前 {self.max_step}）')
+        if self.min_executable < 0:
+            raise ValueError(f'min_executable_step_deg 不能为负（当前 {self.min_executable}）')
+        if self.min_executable >= self.max_step:
+            raise ValueError(
+                f'min_executable_step_deg({self.min_executable}) 必须小于 '
+                f'max_step_deg({self.max_step})，否则残差分支永远先命中')
+        if self.max_steps < 1:
+            raise ValueError(f'max_steps_per_joint 必须 >= 1（当前 {self.max_steps}）')
 
         self.joint_pub = self.create_publisher(JointState, '/guohua/arm/joint_states', 10)
         self.status_pub = self.create_publisher(ArmStatus, '/guohua/arm/status', 10)
@@ -71,28 +90,45 @@ class ArmNode(Node):
         positions: list[float] = []
         status = ArmStatus()
         status.header = joints.header
-        try:
-            for arm in ARMS:
+        problems: list[str] = []
+        # 每只臂独立处理：一只读失败不应连累另一只的 joint_states 静默，
+        # 也不应把异常字符串覆盖掉状态里真正的 alarms。
+        for arm in ARMS:
+            try:
                 state = self._arm_state(arm)
-                names.extend(state['joint_names'])
-                # sensor_msgs/JointState uses radians; the Bridge keeps vendor degrees.
-                positions.extend(math.radians(float(v)) for v in state['positions_deg'])
-                if arm == 'right':
-                    status.alarms = [str(a) for a in state.get('alarms', [])]
-                    status.motion_state = int(state.get('motion_state', 0))
-                    status.servo_enabled = bool(state.get('servo_enabled'))
-                    status.servo_enabled_reported = bool(state.get('servo_enabled_reported', False))
-                    status.config_sha256 = str(state.get('config_sha256', ''))
+            except Exception as exc:  # noqa: BLE001 - offline is a normal state here
+                problems.append(f'{arm}: {exc}')
+                continue
+            names.extend(state['joint_names'])
+            # sensor_msgs/JointState uses radians; the Bridge keeps vendor degrees.
+            positions.extend(math.radians(float(v)) for v in state['positions_deg'])
+            if arm == 'right':
+                status.alarms = [str(a) for a in state.get('alarms', [])]
+                status.motion_state = int(state.get('motion_state', 0))
+                status.servo_enabled = bool(state.get('servo_enabled'))
+                status.servo_enabled_reported = bool(state.get('servo_enabled_reported', False))
+                status.config_sha256 = str(state.get('config_sha256', ''))
+
+        try:
             controller = self.bridge.read('controller_bus_config')['controller_diagnostics']
             status.linked = bool(controller['getLinkStatus']['raw'])
             status.servo_op = bool(controller['servoIsOpOrNot']['raw'])
             status.soft_estop_normal = all(bool(v) for v in controller['getRobotSoftEmergencyStopStatus']['raw'])
             status.speed_percent = float(controller['getGlobalSpeed']['raw'])
+        except Exception as exc:  # noqa: BLE001
+            problems.append(f'controller: {exc}')
+
+        try:
             # 真实的运动闸在 bridge 里（motion_enabled = 已执行过 controller_ready）。
             # 用本地标志会把「通过 HTTP 跑过就绪」显示成未就绪，故读 bridge 状态。
             status.ready = bool(self.bridge.health(refresh=True).get('motion_enabled'))
-        except Exception as exc:  # noqa: BLE001 - offline is a normal state here
-            status.alarms = [str(exc)]
+        except Exception as exc:  # noqa: BLE001
+            problems.append(f'health: {exc}')
+
+        if problems:
+            # 追加而非覆盖：保留设备侧上报的 alarms
+            status.alarms = [str(a) for a in status.alarms] + problems
+
         joints.name = names
         joints.position = positions
         self.joint_pub.publish(joints)
@@ -104,6 +140,9 @@ class ArmNode(Node):
             self.get_logger().warn('上一组 target_poses 仍在执行，忽略本次')
             return
         try:
+            # 新目标开始前清除上一次的停止标志。
+            # 若期间收到 stop，_drive_to 会在下一步看到它并提前退出。
+            self._stop_event.clear()
             self._execute_targets(msg)
         finally:
             self._busy.release()
@@ -129,9 +168,17 @@ class ArmNode(Node):
         groups = [values[i:i + len(requested)] for i in range(0, len(values), len(requested))]
         times = [float(t) for t in msg.times]
         for index, group in enumerate(groups):
+            if self._stop_event.is_set():
+                self.get_logger().warn('收到停止请求，放弃剩余目标组')
+                break
             budget = times[index] if index < len(times) and times[index] > 0 else None
             self._drive_to(dict(zip(requested, group)), current, tolerance, budget)
-            current = {**current, **dict(zip(requested, group))}
+            # 用**实测值**更新，而不是目标值：若这一组没到位，
+            # 下一组必须基于真实位置计算误差，否则误差会被静默累积。
+            for name in requested:
+                measured = self._joint_position(name)
+                if measured is not None:
+                    current[name] = measured
         self._publish_state()
 
     def _drive_to(self, targets: dict[str, float], current: dict[str, float],
@@ -145,6 +192,11 @@ class ArmNode(Node):
                 ok = False
                 continue
             for _ in range(self.max_steps):
+                if self._stop_event.is_set():
+                    # 停止指令优先于任何剩余 jog；不再发新的运动帧。
+                    self.get_logger().warn(f'{name} 收到停止请求，中断 jog 循环')
+                    ok = False
+                    break
                 measured = current[name]
                 error = target - measured
                 if abs(error) <= tolerance:
@@ -209,6 +261,9 @@ class ArmNode(Node):
         return response
 
     def _on_stop(self, request, response):
+        # 先置本地中断标志，再通知 bridge：即使 bridge 调用慢或失败，
+        # 正在跑的 jog 循环也会在下一步停下，不再继续下发运动帧。
+        self._stop_event.set()
         try:
             result = self.bridge.stop(request.arm or 'both')
         except BridgeError as exc:
@@ -222,17 +277,23 @@ class ArmNode(Node):
         return response
 
     def _on_mode(self, request, response):
-        if int(request.control_mode) == ChangeArmCtrlMode.Request.READY:
-            inner = ArmReady.Request()
-            raised = ArmReady.Response()
-            self._on_ready(inner, raised)
-            response.result, response.message = raised.success, raised.message
-        elif int(request.control_mode) == ChangeArmCtrlMode.Request.LOCKED:
-            self.bridge.stop('both', 'control mode -> LOCKED')
-            self.ready = False
-            response.result, response.message = True, 'stopped; motion gate now closed until ready'
-        else:
-            response.result, response.message = False, f'unknown control_mode {request.control_mode}'
+        try:
+            if int(request.control_mode) == ChangeArmCtrlMode.Request.READY:
+                inner = ArmReady.Request()
+                raised = ArmReady.Response()
+                self._on_ready(inner, raised)
+                response.result, response.message = raised.success, raised.message
+            elif int(request.control_mode) == ChangeArmCtrlMode.Request.LOCKED:
+                self._stop_event.set()
+                self.bridge.stop('both', 'control mode -> LOCKED')
+                self.ready = False
+                response.result, response.message = True, 'stopped; motion gate now closed until ready'
+            else:
+                response.result, response.message = False, f'unknown control_mode {request.control_mode}'
+        except Exception as exc:  # noqa: BLE001 - 服务必须返回，不能把异常抛回执行器
+            response.result = False
+            response.message = f'change_ctrl_mode 失败：{exc}'
+            self.get_logger().error(response.message)
         return response
 
 
