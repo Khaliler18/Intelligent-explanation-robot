@@ -1,9 +1,0 @@
-
-bool complete
-float64 x
-float64 y
-float64 heading
-float64 linear_speed
-float64 angular_speed
-bool units_verified
-string message

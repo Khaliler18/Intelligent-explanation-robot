@@ -1,8 +1,0 @@
-[console_scripts]
-arm_node = guohua_sdk.arm_node:main
-base_node = guohua_sdk.base_node:main
-camera_node = guohua_sdk.camera_node:main
-hand_node = guohua_sdk.hand_node:main
-kinematics_node = guohua_sdk.kinematics_node:main
-lidar_subscriber = guohua_sdk.lidar_subscriber:main
-

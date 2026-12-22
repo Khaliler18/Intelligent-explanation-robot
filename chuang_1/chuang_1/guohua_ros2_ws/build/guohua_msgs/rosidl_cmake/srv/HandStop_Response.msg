@@ -1,4 +1,0 @@
-
-bool success
-bool stop_confirmed
-string message
