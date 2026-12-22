@@ -1,0 +1,6 @@
+---
+bool available
+uint64 catalog_revision
+museum_skill_interfaces/Place[] places
+string reason_code
+string detail

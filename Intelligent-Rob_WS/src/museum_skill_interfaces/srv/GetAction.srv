@@ -1,0 +1,5 @@
+string request_id
+---
+bool found
+string reason_code
+museum_skill_interfaces/ActionRecord action

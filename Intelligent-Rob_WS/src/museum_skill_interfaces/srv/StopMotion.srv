@@ -1,0 +1,7 @@
+# Stable identifier for deduplicating a retried stop request.
+string request_id
+---
+bool accepted
+string related_action_request_id
+string reason_code
+string detail

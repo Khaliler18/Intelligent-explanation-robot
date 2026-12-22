@@ -1,0 +1,16 @@
+# Goal
+string request_id
+string place_id
+uint64 catalog_revision
+# A value less than or equal to zero uses the configured default timeout.
+float32 timeout_s
+# Return a retained request without dispatching if the record was lost or expired.
+bool replay_only
+---
+# Result
+museum_skill_interfaces/ActionRecord action
+---
+# Feedback
+string stage
+bool has_remaining_distance
+float32 remaining_distance_m

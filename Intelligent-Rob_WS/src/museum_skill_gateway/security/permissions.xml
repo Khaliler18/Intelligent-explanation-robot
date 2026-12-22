@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policy version="0.2.0">
+  <enclaves>
+    <enclave path="/museum_skill_gateway">
+      <profiles>
+        <profile ns="/" node="museum_skill_gateway">
+          <topics publish="ALLOW">
+            <topic>/skills/robot_state</topic>
+            <topic>/parameter_events</topic>
+            <topic>/rosout</topic>
+            <topic>ros_discovery_info</topic>
+          </topics>
+          <topics subscribe="ALLOW">
+            <topic>ros_discovery_info</topic>
+          </topics>
+          <services reply="ALLOW">
+            <service>/skills/list_places</service>
+            <service>/skills/get_state</service>
+            <service>/skills/get_action</service>
+            <service>/skills/get_stop</service>
+            <service>/skills/stop_motion</service>
+            <service>/museum_skill_gateway/describe_parameters</service>
+            <service>/museum_skill_gateway/get_parameters</service>
+            <service>/museum_skill_gateway/get_parameter_types</service>
+            <service>/museum_skill_gateway/list_parameters</service>
+            <service>/museum_skill_gateway/set_parameters</service>
+            <service>/museum_skill_gateway/set_parameters_atomically</service>
+          </services>
+          <actions execute="ALLOW">
+            <action>/skills/navigate_to</action>
+            <action>/skills/speak</action>
+          </actions>
+        </profile>
+      </profiles>
+    </enclave>
+    <enclave path="/museum_skill_cli">
+      <profiles>
+        <profile ns="/" node="museum_skill_cli">
+          <topics publish="ALLOW">
+            <topic>/parameter_events</topic>
+            <topic>/rosout</topic>
+            <topic>ros_discovery_info</topic>
+          </topics>
+          <topics subscribe="ALLOW">
+            <topic>/skills/robot_state</topic>
+            <topic>ros_discovery_info</topic>
+          </topics>
+          <services request="ALLOW">
+            <service>/skills/list_places</service>
+            <service>/skills/get_state</service>
+            <service>/skills/get_action</service>
+            <service>/skills/get_stop</service>
+            <service>/skills/stop_motion</service>
+          </services>
+          <services reply="ALLOW">
+            <service>/museum_skill_cli/describe_parameters</service>
+            <service>/museum_skill_cli/get_parameters</service>
+            <service>/museum_skill_cli/get_parameter_types</service>
+            <service>/museum_skill_cli/list_parameters</service>
+            <service>/museum_skill_cli/set_parameters</service>
+            <service>/museum_skill_cli/set_parameters_atomically</service>
+          </services>
+          <actions call="ALLOW">
+            <action>/skills/navigate_to</action>
+            <action>/skills/speak</action>
+          </actions>
+        </profile>
+      </profiles>
+    </enclave>
+    <enclave path="/museum_skill_observer">
+      <profiles>
+        <profile ns="/" node="museum_skill_observer">
+          <topics publish="ALLOW">
+            <topic>/parameter_events</topic>
+            <topic>ros_discovery_info</topic>
+          </topics>
+          <topics subscribe="ALLOW">
+            <topic>/skills/robot_state</topic>
+            <topic>ros_discovery_info</topic>
+          </topics>
+          <services request="ALLOW">
+            <service>/skills/list_places</service>
+            <service>/skills/get_state</service>
+          </services>
+        </profile>
+      </profiles>
+    </enclave>
+  </enclaves>
+</policy>

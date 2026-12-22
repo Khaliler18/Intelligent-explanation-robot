@@ -1,0 +1,18 @@
+# ROS 2 / colcon build artifacts
+/build/
+/install/
+/log/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local editor configuration and generated C/C++ indexes
+/.vscode/
+
+/.agents/
+/.aws/
+/.codex/

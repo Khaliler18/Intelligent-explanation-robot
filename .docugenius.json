@@ -1,0 +1,12 @@
+{
+  "enabled": true,
+  "autoConvert": true,
+  "markdownSubdirectoryName": "DocuGenius",
+  "supportedExtensions": [
+    ".docx",
+    ".xlsx",
+    ".pptx",
+    ".pdf"
+  ],
+  "lastActivated": "2026-12-22T07:37:28.579Z"
+}

@@ -1,0 +1,22 @@
+# Sample poses for the mock backend. Distances are in meters and yaw is in radians.
+map_id: museum_mock
+map_version: '1'
+places:
+  - place_id: exhibit_1
+    name: Entrance Gallery
+    x: 1.0
+    y: 0.0
+    yaw: 0.0
+    frame_id: map
+  - place_id: exhibit_2
+    name: Ceramics Gallery
+    x: 2.0
+    y: 1.0
+    yaw: 1.5708
+    frame_id: map
+  - place_id: exhibit_3
+    name: Bronze Gallery
+    x: 1.0
+    y: 2.0
+    yaw: 3.1416
+    frame_id: map
