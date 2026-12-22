@@ -14,7 +14,7 @@ robot/
 ├── docs/
 │   ├── guohua_驱动包分析报告.md        结构与逻辑分析（220 行）
 │   └── guohua_底盘驱动完整性检查.md     底盘驱动专项检查（205 行）
-└── guohua_ros2_ws/
+└── robot_driver_ws/
     └── src/
         ├── guohua_msgs/            接口定义（6 msg + 15 srv，ament_cmake）
         └── guohua_sdk/             实现（ament_python，7 个可执行节点）
@@ -67,7 +67,7 @@ SocketCAN can1 (500 kbit/s)         机械臂 / 灵巧手 / 相机 / 雷达
 ## 四、编译与运行
 
 ```bash
-cd robot/guohua_ros2_ws
+cd robot/robot_driver_ws
 source /opt/ros/humble/setup.bash
 colcon build --symlink-install
 source install/setup.bash

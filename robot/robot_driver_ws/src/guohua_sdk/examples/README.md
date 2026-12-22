@@ -25,8 +25,8 @@
 
 ```bash
 source /opt/ros/humble/setup.bash
-source /home/jetson/guohua_ros2_ws/install/setup.bash
-cd /home/jetson/guohua_ros2_ws/src/guohua_sdk
+source /home/jetson/robot_driver_ws/install/setup.bash
+cd /home/jetson/robot_driver_ws/src/guohua_sdk
 python3 examples/08_arm_fk_ik.py --arm left
 python3 examples/08_arm_fk_ik.py --arm right
 ```
@@ -72,7 +72,7 @@ ros2 service call /guohua/arm/compute_ik guohua_msgs/srv/ComputeArmIK \
 
 ```bash
 source /opt/ros/humble/setup.bash
-source ~/guohua_ros2_ws/install/setup.bash
+source ~/robot_driver_ws/install/setup.bash
 export ROS_DOMAIN_ID=99 ROS_LOCALHOST_ONLY=1
 
 python3 examples/01_arm_ready.py

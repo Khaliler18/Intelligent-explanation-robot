@@ -26,7 +26,7 @@ ROS 2 SDK 提供 `/guohua/base/move_raw`（`guohua_msgs/srv/BaseMoveRaw`）和 `
 
 ```bash
 source /opt/ros/humble/setup.bash
-source /home/jetson/guohua_ros2_ws/install/setup.bash
+source /home/jetson/robot_driver_ws/install/setup.bash
 ros2 service call /guohua/base/query_odometry guohua_msgs/srv/BaseQueryOdometry
 ros2 service call /guohua/base/query_status guohua_msgs/srv/BaseQueryStatus
 ```
