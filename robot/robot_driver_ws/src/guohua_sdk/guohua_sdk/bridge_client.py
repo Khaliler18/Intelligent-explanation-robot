@@ -20,6 +20,11 @@ from pathlib import Path
 DEFAULT_BASE = 'http://127.0.0.1:8765'
 DEFAULT_KEY = '~/.config/robot-agent/guohua-bridge.key'
 
+# 普通命令/查询的超时（bridge 里可能包含耗时运动）
+DEFAULT_TIMEOUT = 120.0
+# 停止类请求的超时：急停不能被慢请求阻塞，必须很快返回
+STOP_TIMEOUT = 3.0
+
 
 class BridgeError(RuntimeError):
     def __init__(self, code: str, detail: str):
@@ -38,7 +43,8 @@ class BridgeClient:
 
     # ---------------------------------------------------------------- transport
     def _signed_request(self, method: str, path: str, query: dict | None = None,
-                        body: dict | None = None, raw: bool = False):
+                        body: dict | None = None, raw: bool = False,
+                        timeout: float = DEFAULT_TIMEOUT):
         url = self.base + path + (('?' + urllib.parse.urlencode(query)) if query else '')
         payload = json.dumps(body, separators=(',', ':')).encode() if body is not None else b''
         timestamp, nonce = str(int(time.time())), secrets.token_hex(16)
@@ -52,7 +58,7 @@ class BridgeClient:
         if payload:
             request.add_header('Content-Type', 'application/json')
         try:
-            with urllib.request.urlopen(request, timeout=120) as response:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
                 data = response.read()
                 return data if raw else json.loads(data.decode())
         except urllib.error.HTTPError as exc:
@@ -118,7 +124,7 @@ class BridgeClient:
             'command_id': f'ros2.stop.{stamp}.{secrets.token_hex(4)}',
             'arm': arm,
             'reason': reason,
-        })
+        }, timeout=STOP_TIMEOUT)
 
     # ------------------------------------------------------- 组件专用便捷方法
     # 这些端点原本由各节点直接调用 `_signed_request(...)` 绕过 command()，
@@ -131,7 +137,7 @@ class BridgeClient:
         返回里的 stop_frames_sent 只表示停车帧已写入本机 CAN 发送接口，
         不表示底盘已停稳 —— 底盘从未返回运动反馈帧。
         """
-        return self._signed_request('POST', '/v1/base/stop', body={})
+        return self._signed_request('POST', '/v1/base/stop', body={}, timeout=STOP_TIMEOUT)
 
     def read_component(self, interface_id: str) -> dict:
         """读取某个组件的当前值（等价于 read()，语义更明确）。"""
@@ -154,7 +160,7 @@ class BridgeClient:
         return self._signed_request('POST', f'/v1/hands/{side}/stop', body={
             'command_id': command_id,
             'reason': reason,
-        })
+        }, timeout=STOP_TIMEOUT)
 
     def hand_configuration(self, side: str) -> dict:
         """读取灵巧手当前配置（GET /v1/hands/{side}/configuration）。"""

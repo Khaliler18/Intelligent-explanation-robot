@@ -84,7 +84,10 @@ class CameraNode(Node):
             msg.header = Header()
             msg.header.stamp = self.get_clock().now().to_msg()
             msg.format = 'jpeg'
-            msg.data = list(data)
+            # 直接赋 bytes：rclpy 对 uint8[] 接受 bytes。
+            # 原来写的是 list(data)——一张 JPEG 会构造数万个 Python int，
+            # 又要在序列化时转回去；5 Hz × 2 路且 spin 是单线程，会拖慢状态发布。
+            msg.data = data
             self.compressed_pubs[stream].publish(msg)
 
 
