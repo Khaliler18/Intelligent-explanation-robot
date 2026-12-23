@@ -1,6 +1,6 @@
 # 国华机器人 ROS 2 驱动包 — 结构与逻辑分析报告
 
-> 分析对象：`D:\chuang_1\guohua_ros2_ws\src\` 下的两个源码包
+> 分析对象：`robot/robot_driver_ws/src/` 下的两个源码包
 > 分析日期：2026-12-01
 
 ---
@@ -23,7 +23,7 @@
 ## 二、目录结构
 
 ```
-guohua_ros2_ws/
+robot_driver_ws/
 ├── src/
 │   ├── guohua_msgs/                     # 接口定义包 (ament_cmake)
 │   │   ├── CMakeLists.txt               # rosidl 生成 6 msg + 15 srv

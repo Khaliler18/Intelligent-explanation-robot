@@ -8,7 +8,7 @@
 
 前置：
     source /opt/ros/humble/setup.bash
-    source ~/guohua_ros2_ws/install/setup.bash
+    source ~/robot_driver_ws/install/setup.bash
     ros2 launch guohua_sdk base.launch.py          # 先让服务起来
 
 示例（前进 0.5 s，重复 5 次，量位移 mm）：
